@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сыроварня SOBKO - Новогодняя сказка вкуса</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+</head>
+<body>
+    <!-- Живые новогодние обои -->
+    <div id="snow-background"></div>
+    <div class="tree"></div>
+    
+    <!-- Шапка сайта -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-img" id="site-logo">
+                    <i class="fas fa-cheese"></i>
+                </div>
+                <div>
+                    <div class="logo-text" id="site-title">Сыроварня SOBKO</div>
+                    <div class="logo-subtext" id="site-subtitle">Новогодняя сказка вкуса</div>
+                </div>
+            </div>
+            
+            <nav>
+                <ul>
+                    <li><a href="#home" class="nav-link active" onclick="showSection('home')">Главная</a></li>
+                    <li><a href="#products" class="nav-link" onclick="showSection('products')">Товары</a></li>
+                    <li><a href="#about" class="nav-link" onclick="showSection('about')">О нас</a></li>
+                    <li><a href="#contacts" class="nav-link" onclick="showSection('contacts')">Контакты</a></li>
+                    <li><a href="#orders" class="nav-link" onclick="showSection('orders')">Мои заказы</a></li>
+                    <li><a href="#admin" class="nav-link admin-link" onclick="showAdminSection()">Админ-панель</a></li>
+                </ul>
+            </nav>
+            
+            <div class="user-actions">
+                <button class="btn btn-primary" id="login-btn">
+                    <i class="fas fa-user"></i> <span id="user-name">Войти</span>
+                </button>
+                <button class="btn btn-secondary cart-btn" id="cart-btn">
+                    <i class="fas fa-shopping-cart"></i> Корзина
+                    <span class="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Основной контент -->
+    <main>
+        <!-- Главная страница -->
+        <section id="home-section" class="section active">
+            <div class="hero">
+                <div class="new-year-decoration">
+                    <i class="fas fa-tree"></i> 🎄 <i class="fas fa-gift"></i> 🧀 <i class="fas fa-snowflake"></i>
+                </div>
+                <h1 id="hero-title">Сыроварня SOBKO - Новогодняя сказка вкуса!</h1>
+                <div id="hero-content">
+                    <p>Сыроварня, по традиции всех нас с новой трудовой неделей! Пусть она пролетит незаметно, принося только приятные хлопоты и продуктивные моменты 😊</p>
+                    <p>За окном уже вовсю хозяйничает зима – снежок идет, и чувствуется, что она пришла по-настоящему! Скоро будем наряжать елочки 🎄 собирать самые вкусные новогодние угощения и создавать праздничное настроение. ✨</p>
+                    <p>Кстати, о новогодних приготовлениях! Информацию по доставке на Новый год мы отправим вам завтра. А сегодня хотим поделиться нашим ассортиментом на эту неделю, чтобы вы могли заранее спланировать свои вкусные покупки.</p>
+                </div>
+                <button class="btn btn-primary" id="view-products" onclick="showSection('products')">
+                    <i class="fas fa-cheese"></i> Смотреть ассортимент
+                </button>
+            </div>
+            
+            <div class="info-section">
+                <h2 id="delivery-title">Доставка и оплата</h2>
+                <div class="delivery-info" id="delivery-info">
+                    <p><strong>📅 Доставка:</strong> заказывайте в любой день недели, доставляем только по пятницам!</p>
+                    <p><strong>🏪 Самовывоз:</strong> доступен каждый день по адресу: г. Краснокамск, ул. Геофизиков, 6 ТЦ Добрыня, павильонный ряд</p>
+                    <p><strong>🚚 Бесплатная доставка:</strong> при заказе от 2500 руб.</p>
+                    <p><strong>💳 Оплата при доставке:</strong> наличными или QR-кодом</p>
+                    <p><strong>💳 Оплата при самовывозе:</strong> наличными, QR-кодом или картой</p>
+                </div>
+                <div class="delivery-schedule">
+                    <h3><i class="fas fa-calendar-alt"></i> График доставки на эту неделю:</h3>
+                    <div id="delivery-dates">
+                        <!-- Даты доставки загрузятся через JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Товары -->
+        <section id="products-section" class="section">
+            <h2 class="section-title">Наш новогодний ассортимент</h2>
+            
+            <div class="categories">
+                <button class="category-btn active" data-category="all" onclick="filterProducts('all')">Все товары</button>
+                <button class="category-btn" data-category="cheese" onclick="filterProducts('cheese')">Сыры</button>
+                <button class="category-btn" data-category="meat" onclick="filterProducts('meat')">Мясная продукция</button>
+                <button class="category-btn" data-category="dessert" onclick="filterProducts('dessert')">Десерты</button>
+                <button class="category-btn" data-category="dairy" onclick="filterProducts('dairy')">Молочная продукция</button>
+            </div>
+            
+            <div class="products-grid" id="products-container">
+                <!-- Товары будут загружены через JS -->
+            </div>
+        </section>
+        
+        <!-- О нас -->
+        <section id="about-section" class="section">
+            <div class="info-section">
+                <h2 id="about-title">О Сыроварне SOBKO</h2>
+                <div id="about-content">
+                    <p>Сыроварня SOBKО́ - сыр и молочные продукты | Краснокамск-Пермь. Варим ремесленный сыр только из фермерского молока без использования химии и консервантов.</p>
+                    <p><strong>Осторожно! Вкус натурального сыра незабываем, вызывает привыкание!</strong></p>
+                    
+                    <h3>Наша философия</h3>
+                    <p>Мы создаем продукты с любовью и заботой о вашем здоровье. Все наши сыры и молочные продукты производятся из натурального фермерского молока высочайшего качества.</p>
+                    
+                    <h3>Почему выбирают нас?</h3>
+                    <ul>
+                        <li>Только натуральные ингредиенты без химии</li>
+                        <li>Ручная работа и внимательное отношение к деталям</li>
+                        <li>Широкий ассортимент сыров и молочных продуктов</li>
+                        <li>Постоянное обновление ассортимента</li>
+                        <li>Доступные цены при высоком качестве</li>
+                    </ul>
+                    
+                    <h3>Наше производство</h3>
+                    <p>Мы используем только свежее фермерское молоко от проверенных поставщиков. Каждая партия сыра проходит строгий контроль качества. Наши технологии позволяют сохранить все полезные свойства молока и создать уникальный вкус.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Контакты -->
+        <section id="contacts-section" class="section">
+            <div class="info-section">
+                <h2 id="contacts-title">Контакты</h2>
+                <div class="contacts" id="contacts-content">
+                    <div class="contact-item">
+                        <h3><i class="fas fa-map-marker-alt"></i> Адреса</h3>
+                        <p><strong>Самовывоз:</strong> г. Краснокамск, ул. Геофизиков, 6 ТЦ Добрыня, павильонный ряд</p>
+                        <p><strong>Доставка:</strong> только по г. Пермь (доставляем по пятницам)</p>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <h3><i class="fas fa-phone"></i> Телефоны</h3>
+                        <p><strong>Ольга:</strong> <a href="tel:+79523224585">8 (952) 322-45-85</a></p>
+                        <p><strong>Владимир:</strong> <a href="tel:+79026353303">8 (902) 635-33-03</a></p>
+                        <p><strong>Режим работы:</strong> Пн-Вс: 9:00 - 19:00</p>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <h3><i class="fas fa-clock"></i> График работы</h3>
+                        <p><strong>Понедельник - Воскресенье:</strong> 9:00 - 19:00</p>
+                        <p><strong>Доставка:</strong> только пятница 10:00 - 18:00</p>
+                        <p><strong>Самовывоз:</strong> ежедневно 9:00 - 19:00</p>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <h3><i class="fab fa-vk"></i> Социальные сети</h3>
+                        <p><a href="https://vk.com/sirovarnya_sobko" target="_blank" class="social-link">
+                            <i class="fab fa-vk"></i> Группа ВКонтакте
+                        </a></p>
+                        <p><a href="#" class="social-link">
+                            <i class="fab fa-instagram"></i> Instagram
+                        </a></p>
+                        <p><a href="#" class="social-link">
+                            <i class="fab fa-telegram"></i> Telegram-канал
+                        </a></p>
+                    </div>
+                </div>
+                
+                <div class="map-container">
+                    <h3><i class="fas fa-map"></i> Как нас найти</h3>
+                    <div class="map-placeholder">
+                        <p>📍 <strong>Самовывоз:</strong> г. Краснокамск, ул. Геофизиков, 6 ТЦ Добрыня, павильонный ряд</p>
+                        <p>🚗 <strong>Парковка:</strong> бесплатная парковка у торгового центра</p>
+                        <p>🚌 <strong>Общественный транспорт:</strong> автобусы № 1, 5, 7 до остановки "ТЦ Добрыня"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Мои заказы -->
+        <section id="orders-section" class="section">
+            <div class="info-section">
+                <h2>История заказов</h2>
+                <div id="orders-content">
+                    <!-- Содержимое будет загружено через JS -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Админ-панель -->
+        <section id="admin-section" class="section">
+            <div class="admin-panel">
+                <h2 class="section-title">Панель администратора</h2>
+                
+                <div class="admin-tabs">
+                    <button class="admin-tab active" onclick="showAdminTab('design')">Дизайн</button>
+                    <button class="admin-tab" onclick="showAdminTab('products-admin')">Товары</button>
+                    <button class="admin-tab" onclick="showAdminTab('content')">Контент</button>
+                    <button class="admin-tab" onclick="showAdminTab('orders-admin')">Заказы</button>
+                    <button class="admin-tab" onclick="showAdminTab('analytics')">Аналитика</button>
+                    <button class="admin-tab" onclick="showAdminTab('settings')">Настройки</button>
+                </div>
+                
+                <!-- Вкладка дизайна -->
+                <div class="admin-tab-content active" id="design-tab">
+                    <h3>Настройки дизайна</h3>
+                    
+                    <div class="admin-form">
+                        <div class="form-group">
+                            <label>Цветовая схема:</label>
+                            <div class="color-schemes">
+                                <div class="color-scheme active" data-scheme="newyear" onclick="selectColorScheme('newyear')">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #d32f2f, #2e7d32, #ff9800);"></div>
+                                    <span>Новогодняя</span>
+                                </div>
+                                <div class="color-scheme" data-scheme="cheese" onclick="selectColorScheme('cheese')">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #ff9800, #795548, #8d6e63);"></div>
+                                    <span>Сырная</span>
+                                </div>
+                                <div class="color-scheme" data-scheme="green" onclick="selectColorScheme('green')">
+                                    <div class="color-preview" style="background: linear-gradient(135deg, #4caf50, #2e7d32, #8bc34a);"></div>
+                                    <span>Зеленая</span>
+                                </div>
+                                <div class="color-scheme" data-scheme="custom" onclick="selectColorScheme('custom')">
+                                    <div class="color-preview" id="custom-color-preview"></div>
+                                    <span>Пользовательская</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Основной цвет:</label>
+                            <input type="color" class="color-picker" id="primary-color" value="#d32f2f" onchange="updateCustomPreview()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Вторичный цвет:</label>
+                            <input type="color" class="color-picker" id="secondary-color" value="#2e7d32" onchange="updateCustomPreview()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Акцентный цвет:</label>
+                            <input type="color" class="color-picker" id="accent-color" value="#ff9800" onchange="updateCustomPreview()">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Фоновое изображение:</label>
+                            <select id="background-type" onchange="changeBackgroundType()">
+                                <option value="snow">Снег</option>
+                                <option value="cheese">Сырный фон</option>
+                                <option value="none">Без фона</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Загрузить фоновое изображение:</label>
+                            <input type="file" id="background-image-upload" accept="image/*" onchange="uploadBackgroundImage(event)">
+                            <div id="background-preview"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Логотип (текст):</label>
+                            <input type="text" id="logo-text-input" value="Сыроварня SOBKO" placeholder="Текст логотипа">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Подзаголовок:</label>
+                            <input type="text" id="logo-subtext-input" value="Новогодняя сказка вкуса" placeholder="Подзаголовок">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Загрузить изображение логотипа:</label>
+                            <input type="file" id="logo-image-upload" accept="image/*" onchange="uploadLogoImage(event)">
+                            <div id="logo-preview"></div>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="applyDesign()">
+                            <i class="fas fa-paint-brush"></i> Применить дизайн
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Вкладка товаров -->
+                <div class="admin-tab-content" id="products-admin-tab">
+                    <h3>Управление товарами</h3>
+                    
+                    <button class="btn btn-primary" onclick="addNewProduct()">
+                        <i class="fas fa-plus"></i> Добавить товар
+                    </button>
+                    
+                    <div class="products-list-admin" id="products-list-admin">
+                        <!-- Список товаров для редактирования -->
+                    </div>
+                </div>
+                
+                <!-- Вкладка контента -->
+                <div class="admin-tab-content" id="content-tab">
+                    <h3>Редактирование контента</h3>
+                    
+                    <div class="admin-form">
+                        <div class="form-group">
+                            <label>Заголовок главной страницы:</label>
+                            <input type="text" id="edit-hero-title" value="Сыроварня SOBKO - Новогодняя сказка вкуса!">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Текст главной страницы:</label>
+                            <textarea id="edit-hero-content" rows="5">Сыроварня, по традиции всех нас с новой трудовой неделей! Пусть она пролетит незаметно, принося только приятные хлопоты и продуктивные моменты 😊
+
+За окном уже вовсю хозяйничает зима – снежок идет, и чувствуется, что она пришла по-настоящему! Скоро будем наряжать елочки 🎄 собирать самые вкусные новогодние угощения и создавать праздничное настроение. ✨
+
+Кстати, о новогодних приготовлениях! Информацию по доставке на Новый год мы отправим вам завтра. А сегодня хотим поделиться нашим ассортиментом на эту неделю, чтобы вы могли заранее спланировать свои вкусные покупки.</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Заголовок "О нас":</label>
+                            <input type="text" id="edit-about-title" value="О Сыроварне SOBKO">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Текст "О нас":</label>
+                            <textarea id="edit-about-content" rows="8">Сыроварня SOBKО́ - сыр и молочные продукты | Краснокамск-Пермь. Варим ремесленный сыр только из фермерского молока без использования химии и консервантов.
+
+Осторожно! Вкус натурального сыра незабываем, вызывает привыкание!
+
+Наша философия
+Мы создаем продукты с любовью и заботой о вашем здоровье. Все наши сыры и молочные продукты производятся из натурального фермерского молока высочайшего качества.
+
+Почему выбирают нас?
+• Только натуральные ингредиенты без химии
+• Ручная работа и внимательное отношение к деталям
+• Широкий ассортимент сыров и молочных продуктов
+• Постоянное обновление ассортимента
+• Доступные цены при высоком качестве</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Информация о доставке:</label>
+                            <textarea id="edit-delivery-info" rows="4">📅 Доставка: заказывайте в любой день недели, доставляем только по пятницам!
+🏪 Самовывоз: доступен каждый день по адресу: г. Краснокамск, ул. Геофизиков, 6 ТЦ Добрыня, павильонный ряд
+🚚 Бесплатная доставка: при заказе от 2500 руб.</textarea>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="saveContent()">
+                            <i class="fas fa-save"></i> Сохранить контент
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Вкладка заказов -->
+                <div class="admin-tab-content" id="orders-admin-tab">
+                    <h3>Управление заказами</h3>
+                    
+                    <div class="orders-filter">
+                        <select id="order-filter" onchange="filterAdminOrders(this.value)">
+                            <option value="all">Все заказы</option>
+                            <option value="today">Сегодня</option>
+                            <option value="week">Эта неделя</option>
+                            <option value="new">Новые</option>
+                            <option value="processing">В обработке</option>
+                            <option value="delivery">На доставке</option>
+                            <option value="completed">Завершенные</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="exportOrders()">
+                            <i class="fas fa-download"></i> Экспорт заказов
+                        </button>
+                    </div>
+                    
+                    <div class="admin-orders-list" id="admin-orders-list">
+                        <!-- Список заказов для администратора -->
+                    </div>
+                </div>
+                
+                <!-- Вкладка аналитики -->
+                <div class="admin-tab-content" id="analytics-tab">
+                    <h3>Аналитика продаж</h3>
+                    
+                    <div class="analytics-controls">
+                        <div class="date-range">
+                            <label>Период:</label>
+                            <input type="date" id="analytics-start" value="<?php echo date('Y-m-d', strtotime('-7 days')); ?>">
+                            <span>до</span>
+                            <input type="date" id="analytics-end" value="<?php echo date('Y-m-d'); ?>">
+                            <button class="btn btn-primary" onclick="loadAnalytics()">
+                                <i class="fas fa-chart-line"></i> Обновить
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-summary">
+                        <div class="summary-card">
+                            <h4><i class="fas fa-shopping-cart"></i> Всего заказов</h4>
+                            <div class="summary-value" id="total-orders">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <h4><i class="fas fa-money-bill-wave"></i> Общая сумма</h4>
+                            <div class="summary-value" id="total-revenue">0 руб</div>
+                        </div>
+                        <div class="summary-card">
+                            <h4><i class="fas fa-users"></i> Клиентов</h4>
+                            <div class="summary-value" id="total-customers">0</div>
+                        </div>
+                        <div class="summary-card">
+                            <h4><i class="fas fa-box"></i> Товаров продано</h4>
+                            <div class="summary-value" id="total-products">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-grid">
+                        <div class="analytics-section">
+                            <h4><i class="fas fa-chart-pie"></i> Популярные товары</h4>
+                            <div class="popular-products" id="popular-products">
+                                <!-- Список популярных товаров -->
+                            </div>
+                        </div>
+                        
+                        <div class="analytics-section">
+                            <h4><i class="fas fa-chart-bar"></i> Статистика по дням</h4>
+                            <div class="daily-stats" id="daily-stats">
+                                <!-- Статистика по дням -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-section">
+                        <h4><i class="fas fa-list"></i> Сводка по клиентам</h4>
+                        <div class="customers-summary" id="customers-summary">
+                            <!-- Сводка по клиентам -->
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-section">
+                        <h4><i class="fas fa-boxes"></i> Общая сводка по товарам</h4>
+                        <div class="products-summary" id="products-summary">
+                            <!-- Общая сводка по товарам -->
+                        </div>
+                        <button class="btn btn-secondary" onclick="showAllProductsSummary()">
+                            <i class="fas fa-expand"></i> Показать подробную сводку
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Вкладка настроек -->
+                <div class="admin-tab-content" id="settings-tab">
+                    <h3>Настройки сайта</h3>
+                    
+                    <div class="admin-form">
+                        <div class="form-group">
+                            <label>Название сайта:</label>
+                            <input type="text" id="site-name" value="Сыроварня SOBKO">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Email администратора:</label>
+                            <input type="email" id="admin-email" value="admin@sobko.ru">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Уведомления о заказах:</label>
+                            <div>
+                                <input type="checkbox" id="email-notifications" checked>
+                                <label for="email-notifications">Отправлять email-уведомления</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Минимальная сумма для бесплатной доставки:</label>
+                            <input type="number" id="free-delivery-min" value="2500" min="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Способы оплаты:</label>
+                            <div>
+                                <label><input type="checkbox" name="payment-method" value="qr" checked> QR-код</label>
+                                <label><input type="checkbox" name="payment-method" value="cash" checked> Наличные</label>
+                                <label><input type="checkbox" name="payment-method" value="card" checked> Карта при получении</label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Дни доставки:</label>
+                            <div class="delivery-days">
+                                <label><input type="checkbox" name="delivery-day" value="5" checked> Пятница</label>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="saveSettings()">
+                            <i class="fas fa-save"></i> Сохранить настройки
+                        </button>
+                    </div>
+                    
+                    <div class="sync-section">
+                        <h3><i class="fas fa-sync-alt"></i> Синхронизация с Firebase</h3>
+                        
+                        <div class="sync-controls">
+                            <div class="sync-status" id="sync-status">
+                                <i class="fas fa-circle"></i>
+                                <span>Статус: Проверка...</span>
+                            </div>
+                            
+                            <div class="sync-buttons">
+                                <button class="btn btn-secondary" onclick="syncProducts()">
+                                    <i class="fas fa-sync"></i> Синхронизировать товары
+                                </button>
+                                <button class="btn btn-secondary" onclick="syncOrders()">
+                                    <i class="fas fa-sync"></i> Синхронизировать заказы
+                                </button>
+                                <button class="btn btn-secondary" onclick="backupData()">
+                                    <i class="fas fa-download"></i> Создать backup
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="firebase-config" id="firebase-config-section">
+                            <h4>Настройка Firebase</h4>
+                            <p>Для синхронизации данных между пользователями необходимо настроить Firebase.</p>
+                            
+                            <div class="form-group">
+                                <label>API Key:</label>
+                                <input type="text" id="firebase-api-key" placeholder="AIzaSyD...">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Project ID:</label>
+                                <input type="text" id="firebase-project-id" placeholder="sobko-cheese">
+                            </div>
+                            
+                            <button class="btn btn-primary" onclick="saveFirebaseConfig()">
+                                <i class="fas fa-save"></i> Сохранить настройки Firebase
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Подвал -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3 id="footer-title">Сыроварня SOBKO</h3>
+                <p id="footer-description">Варим ремесленный сыр только из фермерского молока без использования химии и консервантов.</p>
+                <div class="social-links">
+                    <a href="https://vk.com/sirovarnya_sobko" target="_blank">
+                        <i class="fab fa-vk"></i>
+                    </a>
+                    <a href="#">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#">
+                        <i class="fab fa-telegram"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Навигация</h3>
+                <ul>
+                    <li><a href="#home" onclick="showSection('home')">Главная</a></li>
+                    <li><a href="#products" onclick="showSection('products')">Товары</a></li>
+                    <li><a href="#about" onclick="showSection('about')">О нас</a></li>
+                    <li><a href="#contacts" onclick="showSection('contacts')">Контакты</a></li>
+                    <li><a href="#orders" onclick="showSection('orders')">Мои заказы</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Контакты</h3>
+                <ul id="footer-contacts">
+                    <li><i class="fas fa-map-marker-alt"></i> г. Краснокамск, ул. Геофизиков, 6</li>
+                    <li><i class="fas fa-phone"></i> 89523224585 (Ольга)</li>
+                    <li><i class="fas fa-phone"></i> 89026353303 (Владимир)</li>
+                    <li><i class="fab fa-vk"></i> <a href="https://vk.com/sirovarnya_sobko" target="_blank">Группа ВК</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Доставка и оплата</h3>
+                <ul id="footer-delivery">
+                    <li>Доставка по Перми только в пятницу</li>
+                    <li>Самовывоз каждый день</li>
+                    <li>Бесплатная доставка от 2500 руб.</li>
+                    <li>Оплата наличными или QR-кодом</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>© 2023 Сыроварня SOBKO. Все права защищены.</p>
+            <p>Сайт создан с ❤️ и 🧀 для любителей натуральных продуктов</p>
+        </div>
+    </footer>
+    
+    <!-- Модальные окна -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('cart-modal')">&times;</span>
+            <h2>Корзина</h2>
+            <div class="cart-items" id="cart-items-container">
+                <!-- Товары в корзине будут загружены через JS -->
+            </div>
+            <div class="cart-total">Итого: <span id="cart-total-price">0</span> руб.</div>
+            <div class="delivery-info">
+                <p><strong>📅 Доставка:</strong> заказывайте в любой день, доставляем по пятницам!</p>
+                <p><strong>🚚 Бесплатная доставка:</strong> при заказе от 2500 руб.</p>
+                <div id="next-delivery-dates"></div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeModal('cart-modal')">Продолжить покупки</button>
+                <button class="btn btn-primary" onclick="checkout()">Оформить заказ</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="order-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('order-modal')">&times;</span>
+            <h2>Оформление заказа</h2>
+            <form id="order-form" class="order-form">
+                <!-- Форма заказа будет заполнена через JS -->
+            </form>
+        </div>
+    </div>
+    
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('login-modal')">&times;</span>
+            <h2>Вход в личный кабинет</h2>
+            <form id="login-form" class="order-form" onsubmit="handleLogin(event)">
+                <!-- Форма входа -->
+            </form>
+        </div>
+    </div>
+    
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('register-modal')">&times;</span>
+            <h2>Регистрация</h2>
+            <form id="register-form" class="order-form" onsubmit="handleRegister(event)">
+                <!-- Форма регистрации -->
+            </form>
+        </div>
+    </div>
+    
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('product-modal')">&times;</span>
+            <h2 id="product-modal-title">Добавить товар</h2>
+            <form id="product-form" class="order-form" onsubmit="handleProductForm(event)">
+                <!-- Форма товара -->
+            </form>
+        </div>
+    </div>
+    
+    <div id="analytics-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('analytics-modal')">&times;</span>
+            <h2>Подробная аналитика по товарам</h2>
+            <div class="analytics-details" id="analytics-details">
+                <!-- Подробная аналитика -->
+            </div>
+        </div>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
